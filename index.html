@@ -1,0 +1,105 @@
+// 1. Class Induk untuk Kendaraan
+class Kendaraan {
+  constructor(jenis, merk) {
+    this.jenis = jenis;
+    this.merk = merk;
+  }
+
+  // Perilaku dasar
+  dapatkanInfo() {
+    return `${this.jenis} ${this.merk}`;
+  }
+}
+
+// 2. Class Turunan: Mobil (punya karakteristik spesifik)
+class Mobil extends Kendaraan {
+  constructor(merk, kapasitasPenumpang) {
+    super("Mobil", merk);
+    this.kapasitasPenumpang = kapasitasPenumpang;
+  }
+
+  // Override perilaku (Polymorphism)
+  dapatkanInfo() {
+    return `${super.dapatkanInfo()} (Kapasitas: ${this.kapasitasPenumpang} orang)`;
+  }
+}
+
+// 3. Class Turunan: Motor (punya karakteristik spesifik)
+class Motor extends Kendaraan {
+  constructor(merk, adaBagasiHelm) {
+    super("Motor", merk);
+    this.adaBagasiHelm = adaBagasiHelm;
+  }
+
+  // Override perilaku (Polymorphism)
+  dapatkanInfo() {
+    const infoBagasi = this.adaBagasiHelm ? "Ada Bagasi Helm" : "Tanpa Bagasi Helm";
+    return `${super.dapatkanInfo()} (${infoBagasi})`;
+  }
+}
+
+// 4. Class Pelanggan
+class Pelanggan {
+  constructor(nama, nomorTelepon) {
+    this.nama = nama;
+    this.nomorTelepon = nomorTelepon;
+    this.kendaraanDisewa = null; // Awalnya belum punya kendaraan
+  }
+
+  // Metode untuk mencatat transaksi di sisi pelanggan
+  sewaKendaraan(kendaraanObjek) {
+    this.kendaraanDisewa = kendaraanObjek;
+  }
+}
+
+// 5. Sistem Manajemen
+class SistemManajemenTransportasi {
+  constructor() {
+    this.daftarPelanggan = []; 
+  }
+
+  // Metode untuk mencatat transaksi ke dalam sistem
+  catatTransaksi(pelanggan, kendaraan) {
+    pelanggan.sewaKendaraan(kendaraan);
+    this.daftarPelanggan.push(pelanggan);
+    console.log(`[Berhasil] ${pelanggan.nama} menyewa ${kendaraan.dapatkanInfo()}`);
+  }
+
+  // Metode untuk menampilkan daftar
+  tampilkanDaftarPenyewa() {
+    console.log("\n=== Daftar Pelanggan Yang Sedang Menyewa ===");
+    
+    if (this.daftarPelanggan.length === 0) {
+      console.log("Belum ada data penyewaan.");
+    } else {
+      this.daftarPelanggan.forEach((p, index) => {
+        // Panggil dapatkanInfo() dari objek kendaraan yang disewa
+        const infoKendaraan = p.kendaraanDisewa.dapatkanInfo();
+        console.log(`${index + 1}. Nama: ${p.nama} | Telp: ${p.nomorTelepon} | Kendaraan: ${infoKendaraan}`);
+      });
+    }
+    
+    console.log("============================================\n");
+  }
+}
+
+
+// --- BAGIAN TESTING PENGGUNAAN ---
+
+// Inisialisasi Sistem
+const sistemRental = new SistemManajemenTransportasi();
+
+// Inisialisasi Kendaraan dengan karakteristik berbeda
+const mobilKeluarga = new Mobil("Toyota Avanza", 7);
+const motorMatic = new Motor("Honda Vario", true);
+
+// Inisialisasi Pelanggan
+const pelanggan1 = new Pelanggan("Rizky Fachrudin", "08122334455");
+const pelanggan2 = new Pelanggan("Dewi Lestari", "085711223344");
+
+// Jalankan Transaksi
+sistemRental.catatTransaksi(pelanggan1, mobilKeluarga);
+sistemRental.catatTransaksi(pelanggan2, motorMatic);
+
+// Tampilkan Laporan Akhir
+sistemRental.tampilkanDaftarPenyewa();
